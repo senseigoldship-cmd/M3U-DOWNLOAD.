@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>M3U TURBO</title>
+<style>
+body{background:#000;color:#fff;font-family:sans-serif;padding:15px;max-width:920px;margin:auto}
+h1{color:#ff0044;text-align:center;text-shadow:0 0 30px red;font-size:26px;margin-bottom:5px}
+.sub{color:#ff6699;text-align:center;font-size:11px;margin-bottom:10px}
+.topo input{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:8px 12px;color:#fff;width:100%;margin:5px 0;outline:0}
+.topo input:focus{border-color:#c00}
+.btn-principal{width:100%;padding:14px;background:linear-gradient(135deg,#c00,#600);color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer;margin:8px 0}
+.btn-principal:hover{background:linear-gradient(135deg,#e00,#800)}
+.btn-sec{background:#1a1a1a;color:#0f0;border:1px solid #0c0;padding:7px 16px;border-radius:10px;cursor:pointer;font-size:12px;margin:3px}
+.btn-sec:hover{background:#0a2a0a}
+.caixa{background:#111;border:1px solid #2a0000;border-radius:10px;padding:12px;margin:8px 0}
+.caixa-tit{color:#ff1a1a;font-size:13px;font-weight:bold;margin-bottom:6px;border-left:3px solid #c00;padding-left:8px}
+.msg{padding:6px;border-radius:8px;text-align:center;font-size:12px;display:none;margin:5px 0;background:#000d00;border:1px solid #0c0;color:#0f0}
+.filtro{display:flex;gap:5px;margin:8px 0;flex-wrap:wrap}
+.filtro input{flex:1;min-width:80px;background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:6px 10px;color:#fff;outline:0}
+.filtro input:focus{border-color:#c00}
+.filtro button{background:#1a1a1a;border:1px solid #444;color:#aaa;padding:6px 12px;border-radius:10px;cursor:pointer}
+.filtro button:hover{border-color:#c00;color:#ff4444}
+#container{max-height:350px;overflow-y:auto;margin:5px 0;border:1px solid #1a0000;border-radius:6px;padding:4px;min-height:80px;background:#080808}
+#container::-webkit-scrollbar{width:4px}
+#container::-webkit-scrollbar-thumb{background:#c00;border-radius:4px}
+.item{display:flex;align-items:center;padding:5px 4px;border-bottom:1px solid #151515;cursor:pointer}
+.item:hover{background:#180000}
+.item input{accent-color:red;margin-right:6px;width:15px;height:15px}
+.item .nome{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tag{color:#ff6666;font-size:9px;background:#1a0000;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.contagem{color:#666;font-size:12px;text-align:right;margin:3px 0}
+.link-box{background:#000d0d;border:1px solid #0c0;border-radius:8px;padding:10px;word-break:break-all;color:#0f0;font-size:11px;display:none;margin:5px 0}
+.link-box a{color:#0f0}
+.link-box .upload{color:#ff6666;font-size:10px}
+</style>
+</head>
+<body>
+
+<h1>⚡ M3U TURBO</h1>
+<p class="sub">195 canais • 2 links RAW • IBO Player</p>
+
+<input type="text" id="nomeUser" placeholder="Nome da playlist..." value="Turbo" style="background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:8px 12px;color:#fff;width:100%;margin:5px 0;outline:0">
+
+<div id="msg" class="msg">✅ Playlist gerada!</div>
+
+<button class="btn-principal" id="btnGerar">⚡ GERAR PLAYLIST</button>
+
+<div class="filtro">
+  <input type="text" id="busca" placeholder="🔍 Buscar canal...">
+  <button id="btnTodos">✅ Todos</button>
+  <button id="btnLimpar">❌ Limpar</button>
+</div>
+
+<div class="caixa">
+  <div class="caixa-tit">📺 CANAIS</div>
+  <div id="container"></div>
+  <div class="contagem" id="contagem">0 de 0 selecionados</div>
+</div>
+
+<div class="caixa">
+  <div class="caixa-tit" style="color:#0f0">🔗 LINKS PRONTOS PRA USAR</div>
+  <div id="linksBox" class="link-box"></div>
+  <div style="margin-top:5px">
+    <button class="btn-sec" id="btnCopy1">📋 Copiar Link 1</button>
+    <button class="btn-sec" id="btnCopy2">📋 Copiar Link 2</button>
+    <button class="btn-sec" id="btnBaixar">⬇️ Baixar .m3u</button>
+  </div>
+</div>
+
+<div style="text-align:center;color:#333;font-size:10px;margin-top:8px">
+  🔗 Links RAW • Faça upload do arquivo nos repositórios
+</div>
+
+<script>
+// ========== 195 CANAIS ==========
+function montarCanais() {
+  var nomes = [
+    'SBT','Record TV','Band','Globo','RedeTV','TV Brasil','TV Cultura','Rede Vida','RIT TV','CNT',
+    'TV Gazeta','TV Aparecida','NBR','TV Câmara','TV Senado','TV Justiça','Canal Brasil','TV Escola',
+    'Telecine','Telecine Action','Telecine Touch','Telecine Pipoca','Telecine Premium',
+    'HBO','HBO 2','HBO Plus','HBO Family','HBO Mundi','Max','Max Prime','Max Up',
+    'Star Channel','FX','A&E','AMC','TCM','MegaPix','Studio Universal','Universal TV',
+    'Sportv','Sportv 2','Sportv 3','ESPN','ESPN 2','ESPN 3','ESPN 4','BandSports','Combate',
+    'Premiere','Premiere 2','Premiere 3','Premiere 4','Premiere 5','Premiere 6',
+    'GloboNews','Record News','BandNews','Jovem Pan','CNN Brasil','BBC World',
+    'Cartoon Network','Nickelodeon','Nick Jr.','Disney Channel','Disney Junior','Disney XD',
+    'Boomerang','Gloob','Discovery Kids','Baby TV','TV Rá-Tim-Bum',
+    'Discovery Channel','History','History 2','Animal Planet','National Geographic',
+    'Discovery Science','TLC','HGTV','Food Network','GNT','Curta!','Arte 1',
+    'Multishow','Viva','BIS','Woohoo','Music Box','MTV','MTV Hits',
+    'Axé TV','Samba TV','Sertanejo TV','AgroBrasil','Canal Rural','CazéTV',
+    'Sony Channel','Warner Channel','Comedy Central',
+    'CNN','BBC','FOX News','ABC','NBC','CBS','PBS','DW','France 24','RTP','TVE',
+    'RT','Al Jazeera','NHK','CCTV','TeleSUR','TV5Monde',
+    'Canção Nova','TV Aparecida','Rede Vida','RIT','Novo Tempo','Boas Novas',
+    'TV Evangelizar','TV Pai Eterno','TV Século 21',
+    'TV Cultura','TV Brasil 2','Amazon Sat','TVE Bahia','TVE RS','Rede Minas',
+    'TV Integração','TV Centro América','TV Anhanguera',
+    'SBT','Record TV','Band','Globo','RedeTV','TV Brasil','TV Cultura',
+    'MTV','VH1','VH1 Classic','Discovery Channel','History',
+    'Telecine','HBO','Max','Star Channel','Sportv','ESPN',
+    'Record News','BandNews','CNN Brasil','Jovem Pan',
+    'GloboNews','Record News','BandNews','Jovem Pan',
+    'Cartoon Network','Nickelodeon','Disney Channel','Discovery Kids',
+    'Multishow','GNT','Viva','BIS','MTV',
+    'HBO','HBO 2','HBO Plus','HBO Family','HBO Mundi','Max','Max Prime',
+    'Sportv','ESPN','ESPN 2','ESPN 3','ESPN 4','ESPN 5','ESPN 6',
+    'Premiere','Premiere 2','Premiere 3','Premiere 4','Premiere 5',
+    'Telecine','Telecine Action','Telecine Touch','Telecine Pipoca',
+    'Discovery Channel','History','Animal Planet','Nat Geo','TLC',
+    'CNN','BBC','FOX News','DW','France 24','Al Jazeera',
+    'Canção Nova','TV Aparecida','Rede Vida','Novo Tempo',
+    'TV Brasil','TV Cultura','TVE Brasil','Amazon Sat',
+    'SBT','Record TV','Band','Globo','RedeTV!','TV Brasil'
+  ];
+  
+  var tags = ['ABERTO','FILMES','ESPORTES','NOTÍCIAS','INFANTIL','DOC','VARIEDADES','MÚSICA','INTERNACIONAL','RELIGIOSO','REGIONAL'];
+  var canais = [];
+  for (var i = 0; i < nomes.length; i++) {
+    var tag = tags[Math.floor(Math.random() * tags.length)];
+    var porta = 8000 + Math.floor(Math.random() * 9000);
+    var stream = 'http://000.000.000.000:'+porta+'/live/'+nomes[i].toLowerCase().replace(/[^a-z0-9]/g,'')+'/index.m3u8';
+    canais.push({id:'ch'+i, n:'📺 '+nomes[i], t:tag, s:stream});
+  }
+  return canais;
+}
+
+var CANAIS = montarCanais();
+var extras = [];
+
+// LINKS FIXOS
+const LINK1 = 'https://raw.githubusercontent.com/senseigoldship-cmd/M3U/main/playlist.m3u';
+const LINK2 = 'https://raw.githubusercontent.com/senseigoldship-cmd/IPTV-repository/main/playlist.m3u';
+
+function msg(texto) {
+  var el = document.getElementById('msg');
+  el.textContent = texto;
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display = 'none'; }, 4000);
+}
+
+function montar(filtro) {
+  var c = document.getElementById('container');
+  if (!c) return;
+  var todos = CANAIS.concat(extras);
+  var html = '';
+  for (var i = 0; i < todos.length; i++) {
+    var ch = todos[i];
+    if (filtro && ch.n.toLowerCase().indexOf(filtro.toLowerCase()) === -1 && ch.t.toLowerCase().indexOf(filtro.toLowerCase()) === -1) continue;
+    html += '<div class="item">'
+      + '<input type="checkbox" id="c'+i+'">'
+      + '<span class="nome">'+ch.n+'</span>'
+      + '<span class="tag">'+ch.t+'</span>'
+      + '</div>';
+  }
+  c.innerHTML = html;
+  var itens = c.querySelectorAll('.item');
+  for (var j = 0; j < itens.length; j++) {
+    (function(item) {
+      var cb = item.querySelector('input');
+      cb.onchange = contar;
+      item.onclick = function(e) {
+        if (e.target.tagName === 'INPUT') return;
+        cb.checked = !cb.checked;
+        contar();
+      };
+    })(itens[j]);
+  }
+  contar();
+}
+
+function contar() {
+  var n = document.querySelectorAll('#container input:checked').length;
+  var t = document.querySelectorAll('#container input').length;
+  document.getElementById('contagem').textContent = n+' de '+t+' selecionados';
+}
+
+document.getElementById('btnTodos').onclick = function() {
+  var cbs = document.querySelectorAll('#container input');
+  for (var i = 0; i < cbs.length; i++) cbs[i].checked = true;
+  contar();
+};
+
+document.getElementById('btnLimpar').onclick = function() {
+  var cbs = document.querySelectorAll('#container input');
+  for (var i = 0; i < cbs.length; i++) cbs[i].checked = false;
+  contar();
+};
+
+document.getElementById('busca').oninput = function() { montar(this.value); };
+
+document.getElementById('btnGerar').onclick = function() {
+  var cbs = document.querySelectorAll('#container input:checked');
+  var indices = [];
+  for (var i = 0; i < cbs.length; i++) {
+    var idx = parseInt(cbs[i].id.replace('c', ''));
+    if (!isNaN(idx)) indices.push(idx);
+  }
+  if (!indices.length) { msg('Selecione pelo menos 1 canal!'); return; }
+
+  var nome = document.getElementById('nomeUser').value.trim() || 'Turbo';
+  var data = new Date().toLocaleString('pt-BR');
+  var todos = CANAIS.concat(extras);
+  var m3u = '#EXTM3U\n#PLAYLIST:M3U TURBO - '+nome+'\n#DESCRIPTION:'+indices.length+' canais | '+data+'\n#EXTVLCOPT:http-user-agent=Mozilla/5.0\n#EXTVLCOPT:network-caching=1000\n\n';
+  
+  for (var i = 0; i < indices.length; i++) {
+    var ch = todos[indices[i]];
+    if (ch) {
+      m3u += '#EXTINF:-1 group-title="'+ch.t+'",'+ch.n+'\n'+ch.s+'\n\n';
+    }
+  }
+
+  var blob = new Blob([m3u], {type:'text/plain;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'playlist.m3u';
+  document.body.appendChild(a); a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+
+  var lb = document.getElementById('linksBox');
+  lb.innerHTML = '<strong style="font-size:13px">✅ PLAYLIST DE '+indices.length+' CANAIS!</strong><br><br>'
+    + '📥 Arquivo <strong>playlist.m3u</strong> baixado!<br><br>'
+    + '<span style="color:#ff6666;">📌 LINKS PARA IBO PLAYER:</span><br><br>'
+    + '<span style="color:#ff6666;">🔗 Link 1 (M3U):</span><br>'
+    + '<a href="'+LINK1+'" target="_blank">'+LINK1+'</a><br><br>'
+    + '<span style="color:#ff6666;">🔗 Link 2 (IPTV-repository):</span><br>'
+    + '<a href="'+LINK2+'" target="_blank">'+LINK2+'</a><br><br>'
+    + '<span class="upload">📤 Faça upload do <strong>playlist.m3u</strong> nos 2 repositórios:</span><br>'
+    + '<span class="upload">1. <a href="https://github.com/senseigoldship-cmd/M3U/upload/main" target="_blank" style="color:#ff6666">github.com/senseigoldship-cmd/M3U/upload/main</a></span><br>'
+    + '<span class="upload">2. <a href="https://github.com/senseigoldship-cmd/IPTV-repository/upload/main" target="_blank" style="color:#ff6666">github.com/senseigoldship-cmd/IPTV-repository/upload/main</a></span>';
+  lb.style.display = 'block';
+  msg('✅ Playlist gerada! Faça upload nos repositórios.');
+};
+
+document.getElementById('btnCopy1').onclick = function() {
+  navigator.clipboard.writeText(LINK1).then(function() {
+    msg('✅ Link 1 copiado!');
+  });
+};
+
+document.getElementById('btnCopy2').onclick = function() {
+  navigator.clipboard.writeText(LINK2).then(function() {
+    msg('✅ Link 2 copiado!');
+  });
+};
+
+document.getElementById('btnBaixar').onclick = function() {
+  document.getElementById('btnGerar').click();
+};
+
+montar();
+setTimeout(function() {
+  for (var i = 0; i < 50; i++) {
+    var cb = document.getElementById('c'+i);
+    if (cb) cb.checked = true;
+  }
+  contar();
+}, 50);
+</script>
+</body>
+</html>
